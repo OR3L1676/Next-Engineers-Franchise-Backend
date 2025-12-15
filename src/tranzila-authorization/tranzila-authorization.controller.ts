@@ -29,12 +29,12 @@ export class TranzilaAuthorizationController {
   async createIframePayload(@Body('sum') sum: number) {
     return this.tranzilaAuthorizationService.createIframePayload(sum);
   }
-  
+
   @Post('notify')
   async notify() {
     return this.tranzilaAuthorizationService.notify();
   }
-
+  //
   @Get()
   findAll() {
     return this.tranzilaAuthorizationService.findAll();
