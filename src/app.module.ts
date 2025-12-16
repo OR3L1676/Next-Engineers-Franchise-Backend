@@ -17,9 +17,12 @@ import { ConfigModule } from '@nestjs/config';
       port: process.env.POSGTRES_PORT
         ? parseInt(process.env.POSGTRES_PORT)
         : 5432,
-      username: process.env.POSTGRES_USER || 'postgres',
-      password: process.env.POSTGRES_PASSWORD || 'orel1676',
-      database: process.env.POSTGRES_DB || 'next-engineers',
+      username: process.env.POSTGRES_USER,
+      password: process.env.POSTGRES_PASSWORD,
+      database: process.env.POSTGRES_DB,
+      ssl: {
+        rejectUnauthorized: false,
+      },
       autoLoadEntities: true,
       synchronize: true,
     }),
