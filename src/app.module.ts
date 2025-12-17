@@ -3,6 +3,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { TranzilaAuthorizationModule } from './tranzila-authorization/tranzila-authorization.module';
 import { HttpModule } from '@nestjs/axios';
 import { ConfigModule } from '@nestjs/config';
+import { MailModule } from './mail/mail.module';
 
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import { ConfigModule } from '@nestjs/config';
       synchronize: true,
     }),
     TranzilaAuthorizationModule,
+    MailModule,
   ],
 })
 export class AppModule {}
