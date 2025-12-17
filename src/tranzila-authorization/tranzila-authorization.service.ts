@@ -113,6 +113,8 @@ export class TranzilaAuthorizationService {
   }
 
   async notify() {
+    console.log('Notification received');
+
     return 'Notification received';
   }
 
