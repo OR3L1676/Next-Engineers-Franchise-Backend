@@ -26,7 +26,7 @@ export class TranzilaAuthorizationService {
     const publicKey = process.env.TRANZILA_PUBLIC_KEY; // app public key
     const privateKey = process.env.TRANZILA_PRIVATE_KEY; // app private key
 
-    if (!publicKey || !privateKey) {
+  if (!publicKey || !privateKey) {
       throw new Error('Missing Tranzila API keys');
     }
 
@@ -60,7 +60,7 @@ export class TranzilaAuthorizationService {
     } catch (error) {
       console.error(
         'Tranzila request failed:',
-        error.response?.data || error.message,
+        // error.response?.data || error.message,
       );
       throw error;
     }
