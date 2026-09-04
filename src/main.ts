@@ -4,7 +4,6 @@ import { ValidationPipe } from '@nestjs/common';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  const mode = process.env.MODE;
 
   app.setGlobalPrefix('api');
   app.useGlobalPipes(
@@ -15,8 +14,7 @@ async function bootstrap() {
     }),
   );
 
-  const origin =
-    mode === 'DEV' ? process.env.DEV_BASE_URL : process.env.PROD_BASE_URL;
+  const origin = [process.env.DEV_BASE_URL, process.env.PROD_BASE_URL];
 
   app.enableCors({
     origin,
