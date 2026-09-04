@@ -15,11 +15,11 @@ async function bootstrap() {
     }),
   );
 
+  const origin =
+    mode === 'DEV' ? process.env.DEV_BASE_URL : process.env.PROD_BASE_URL;
+
   app.enableCors({
-    origin:
-      mode === 'DEV'
-        ? process.env.VITE_DEV_BASE_URL
-        : process.env.VITE_PROD_BASE_URL,
+    origin,
   });
 
   await app.listen(process.env.PORT ?? 3000);
