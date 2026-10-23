@@ -1,0 +1,53 @@
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  OneToMany,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
+  type Relation,
+} from 'typeorm';
+import type { LocalizedText, SocialLinks } from '../../common/types/localized';
+import { Franchise } from './franchise.entity';
+
+@Entity('countries')
+export class Country {
+  @PrimaryGeneratedColumn()
+  id: number;
+
+  // ISO 3166-1 alpha-2, lowercase; used in URLs (/ro)
+  @Column({ length: 2, unique: true })
+  code: string;
+
+  @Column({ type: 'jsonb' })
+  name: LocalizedText;
+
+  // Language code, which isn't always the country code (il → he)
+  @Column({ name: 'default_language', length: 10 })
+  defaultLanguage: string;
+
+  // Languages offered in this country's language switcher
+  @Column({ type: 'text', array: true })
+  languages: string[];
+
+  @Column({ name: 'is_active', default: true })
+  isActive: boolean;
+
+  @Column({ name: 'contact_email', type: 'varchar', nullable: true })
+  contactEmail: string | null;
+
+  @Column({ type: 'varchar', nullable: true })
+  phone: string | null;
+
+  @Column({ type: 'jsonb', default: () => "'{}'" })
+  socials: SocialLinks;
+
+  @CreateDateColumn({ name: 'created_at' })
+  createdAt: Date;
+
+  @UpdateDateColumn({ name: 'updated_at' })
+  updatedAt: Date;
+
+  @OneToMany(() => Franchise, (franchise) => franchise.country)
+  franchises: Relation<Franchise[]>;
+}
