@@ -4,6 +4,8 @@ import { TranzilaAuthorizationModule } from './tranzila-authorization/tranzila-a
 import { HttpModule } from '@nestjs/axios';
 import { ConfigModule } from '@nestjs/config';
 import { MailModule } from './mail/mail.module';
+import { dataSourceOptions } from './database/data-source';
+import { SitesModule } from './sites/sites.module';
 
 @Module({
   imports: [
@@ -12,23 +14,11 @@ import { MailModule } from './mail/mail.module';
       isGlobal: true,
       envFilePath: '.env',
     }),
-    // TypeOrmModule.forRoot({
-    //   type: 'postgres',
-    //   host: process.env.POSTGRES_HOST,
-    //   port: process.env.POSGTRES_PORT
-    //     ? parseInt(process.env.POSGTRES_PORT)
-    //     : 5432,
-    //   username: process.env.POSTGRES_USER,
-    //   password: process.env.POSTGRES_PASSWORD,
-    //   database: process.env.POSTGRES_DB,
-    //   ssl: {
-    //     rejectUnauthorized: false,
-    //   },
-    //   autoLoadEntities: true,
-    //   synchronize: true,
-    // }),
+    // Same options as the migration CLI; schema changes go through migrations
+    TypeOrmModule.forRoot({ ...dataSourceOptions, autoLoadEntities: true }),
     TranzilaAuthorizationModule,
     MailModule,
+    SitesModule,
   ],
 })
 export class AppModule {}

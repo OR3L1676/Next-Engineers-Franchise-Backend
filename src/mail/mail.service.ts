@@ -10,17 +10,17 @@ export class MailService {
     this.transporter = nodemailer.createTransport({
       service: 'Gmail',
       auth: {
-        user: process.env.VITE_GMAIL_USER,
-        pass: process.env.VITE_GMAIL_PASSWORD,
+        user: process.env.GMAIL_USER,
+        pass: process.env.GMAIL_PASSWORD,
       },
     });
   }
 
   async createMail(body: CreateMailDto) {
     const recipients = [
-      process.env.VITE_GMAIL_TO_USER1,
-      process.env.VITE_GMAIL_TO_USER2,
-      process.env.VITE_GMAIL_TO_USER3,
+      process.env.GMAIL_TO_USER1,
+      process.env.GMAIL_TO_USER2,
+      process.env.GMAIL_TO_USER3,
     ].filter(Boolean);
 
     const htmlContent = `
@@ -104,7 +104,7 @@ export class MailService {
     try {
       for (const to of recipients) {
         await this.transporter.sendMail({
-          from: process.env.VITE_GMAIL_USER,
+          from: process.env.GMAIL_USER,
           to,
           subject: 'יצירת קשר - מהנדסי הדור הבא',
           html: htmlContent,
