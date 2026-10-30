@@ -5,6 +5,15 @@ import { Country } from '../sites/entities/country.entity';
 import { Franchise } from '../sites/entities/franchise.entity';
 import { FranchiseLocation } from '../sites/entities/franchise-location.entity';
 import { FranchiseOffering } from '../sites/entities/franchise-offering.entity';
+import { FranchiseOfferingGroup } from '../sites/entities/franchise-offering-group.entity';
+import { GalleryItem } from '../sites/entities/gallery-item.entity';
+import { Partner } from '../sites/entities/partner.entity';
+import { SiteEvent } from '../sites/entities/site-event.entity';
+import { SiteText } from '../sites/entities/site-text.entity';
+import { Stat } from '../sites/entities/stat.entity';
+import { TeamMember } from '../sites/entities/team-member.entity';
+import { Testimonial } from '../sites/entities/testimonial.entity';
+import { Inquiry } from '../inquiries/entities/inquiry.entity';
 
 // .ts when run through ts-node (CLI in development), .js when run from dist
 const fileExtension = __filename.endsWith('.ts') ? 'ts' : 'js';
@@ -26,7 +35,21 @@ export const dataSourceOptions: DataSourceOptions = {
       : { rejectUnauthorized: false },
   // Schema changes only happen through migrations
   synchronize: false,
-  entities: [Country, Franchise, FranchiseLocation, FranchiseOffering],
+  entities: [
+    Country,
+    Franchise,
+    FranchiseLocation,
+    FranchiseOffering,
+    FranchiseOfferingGroup,
+    TeamMember,
+    SiteEvent,
+    Testimonial,
+    GalleryItem,
+    Partner,
+    SiteText,
+    Stat,
+    Inquiry,
+  ],
   migrations: [join(__dirname, 'migrations', `*.${fileExtension}`)],
 };
 

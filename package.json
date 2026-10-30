@@ -24,7 +24,7 @@
     "migration:run": "npm run typeorm -- migration:run",
     "migration:revert": "npm run typeorm -- migration:revert",
     "migration:run:prod": "typeorm -d dist/database/data-source.js migration:run",
-    "seed:brasov-test": "ts-node src/database/seeds/brasov-test-data.ts"
+    "seed:examples": "ts-node src/database/seeds/example-data.ts"
   },
   "dependencies": {
     "@nestjs/axios": "^4.0.1",
@@ -52,6 +52,7 @@
     "@types/express": "^5.0.0",
     "@types/jest": "^30.0.0",
     "@types/node": "^22.10.7",
+    "@types/nodemailer": "^8.0.2",
     "@types/supertest": "^6.0.2",
     "eslint": "^9.18.0",
     "eslint-config-prettier": "^10.0.1",

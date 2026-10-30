@@ -9,6 +9,8 @@ import type {
 import { Country } from './entities/country.entity';
 import { Franchise } from './entities/franchise.entity';
 import type { FranchiseOffering } from './entities/franchise-offering.entity';
+import { exampleFilter, showExampleData } from './examples';
+import { SiteSectionsService } from './site-sections.service';
 import {
   toCountryDto,
   toCountrySummaryDto,
@@ -20,9 +22,10 @@ import {
   toOfferingDto,
 } from './sites.mapper';
 
-const activeFranchises = (country: Country) =>
-  country.franchises
+const visibleFranchises = (franchises: Franchise[]) =>
+  franchises
     .filter((franchise) => franchise.isActive)
+    .filter((franchise) => showExampleData() || !franchise.isExample)
     .sort((a, b) => a.slug.localeCompare(b.slug))
     .map(toFranchiseSummaryDto);
 
@@ -44,6 +47,12 @@ const siteEmails = (site: {
     (email): email is string => !!email?.trim(),
   );
 
+// The site a form was sent from; both null = the global site
+export type ResolvedSite = {
+  country: Country | null;
+  franchise: Franchise | null;
+};
+
 @Injectable()
 export class SitesService {
   constructor(
@@ -51,39 +60,46 @@ export class SitesService {
     private readonly countries: Repository<Country>,
     @InjectRepository(Franchise)
     private readonly franchises: Repository<Franchise>,
+    private readonly sections: SiteSectionsService,
   ) {}
 
-  // Who receives a contact-form submission sent from this site (HQ is added by
-  // MailService). A franchise without any emails falls back to its country.
-  // Unknown or inactive sites get none, so only HQ receives the lead.
-  async getContactRecipients(
+  // Unknown, inactive (or, in production, example) sites resolve to null, so
+  // their forms are treated as global ones.
+  async resolveSite(
     countryCode?: string,
     franchiseSlug?: string,
-  ): Promise<string[]> {
-    if (!countryCode) return [];
+  ): Promise<ResolvedSite> {
+    if (!countryCode) return { country: null, franchise: null };
 
     const country = await this.countries.findOne({
       where: { code: countryCode.toLowerCase(), isActive: true },
     });
-    if (!country) return [];
-    const countryEmails = siteEmails(country);
-    if (!franchiseSlug) return countryEmails;
+    if (!country || !franchiseSlug) return { country, franchise: null };
 
     const franchise = await this.franchises.findOne({
       where: {
         slug: franchiseSlug.toLowerCase(),
         isActive: true,
         country: { id: country.id },
+        ...exampleFilter(),
       },
+      relations: { offerings: { groups: true } },
     });
+    return { country, franchise };
+  }
+
+  // The site's own form recipients (HQ is added by InquiriesService):
+  // contactEmail + additionalEmails; a franchise without any falls back to its country
+  recipientsFor({ country, franchise }: ResolvedSite): string[] {
     const franchiseEmails = franchise ? siteEmails(franchise) : [];
-    return franchiseEmails.length > 0 ? franchiseEmails : countryEmails;
+    if (franchiseEmails.length > 0) return franchiseEmails;
+    return country ? siteEmails(country) : [];
   }
 
   async getGlobalSite(): Promise<GlobalSiteDto> {
     const countries = await this.countries.find({
       where: { isActive: true },
-      relations: { franchises: true },
+      relations: { franchises: { offerings: true } },
       order: { code: 'ASC' },
     });
 
@@ -91,7 +107,7 @@ export class SitesService {
       level: 'global',
       countries: countries.map((country) => ({
         ...toCountrySummaryDto(country),
-        franchises: activeFranchises(country),
+        franchises: visibleFranchises(country.franchises),
       })),
     };
   }
@@ -99,14 +115,15 @@ export class SitesService {
   async getCountrySite(countryCode: string): Promise<CountrySiteDto> {
     const country = await this.countries.findOne({
       where: { code: countryCode.toLowerCase(), isActive: true },
-      relations: { franchises: true },
+      relations: { franchises: { offerings: true } },
     });
     if (!country) throw new NotFoundException('Country not found');
 
     return {
       level: 'country',
       country: toCountryDto(country),
-      franchises: activeFranchises(country),
+      franchises: visibleFranchises(country.franchises),
+      sections: await this.sections.load({ countryId: country.id }),
       variables: toCountryVariables(country),
     };
   }
@@ -120,11 +137,12 @@ export class SitesService {
         slug: slug.toLowerCase(),
         isActive: true,
         country: { code: countryCode.toLowerCase(), isActive: true },
+        ...exampleFilter(),
       },
       relations: {
         country: true,
         locations: true,
-        offerings: { location: true },
+        offerings: { groups: { location: true } },
       },
     });
     if (!franchise) throw new NotFoundException('Franchise not found');
@@ -141,6 +159,7 @@ export class SitesService {
         .map(toLocationDto),
       programs: offeringsOfType(franchise.offerings, 'program'),
       workshops: offeringsOfType(franchise.offerings, 'workshop'),
+      sections: await this.sections.load({ franchiseId: franchise.id }),
       variables: toFranchiseVariables(franchise, country),
     };
   }

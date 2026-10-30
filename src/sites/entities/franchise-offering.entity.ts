@@ -4,16 +4,19 @@ import {
   Index,
   JoinColumn,
   ManyToOne,
+  OneToMany,
   PrimaryGeneratedColumn,
   type Relation,
 } from 'typeorm';
-import type { LocalizedText } from '../../common/types/localized';
 import { Franchise } from './franchise.entity';
-import { FranchiseLocation } from './franchise-location.entity';
+import { FranchiseOfferingGroup } from './franchise-offering-group.entity';
 
 export type OfferingType = 'program' | 'workshop';
 
-// A program or workshop this franchise runs, with its local details
+// A program or workshop this franchise runs. Where, when and for which ages
+// is per group (FranchiseOfferingGroup). The old single age_range / schedule /
+// location_id columns are still in the table for the deployed backend; they
+// are no longer used (see the pending cleanup in CLAUDE.md).
 @Entity('franchise_offerings')
 @Index(['franchise', 'type', 'itemKey'], { unique: true })
 export class FranchiseOffering {
@@ -34,18 +37,7 @@ export class FranchiseOffering {
   @Column({ name: 'item_key', length: 60 })
   itemKey: string;
 
-  // e.g. '4-6'
-  @Column({ name: 'age_range', type: 'varchar', length: 20, nullable: true })
-  ageRange: string | null;
-
-  // e.g. { ro: 'Marți, 17:00', en: 'Tuesday, 17:00' }
-  @Column({ type: 'jsonb', nullable: true })
-  schedule: LocalizedText | null;
-
-  @ManyToOne(() => FranchiseLocation, { nullable: true, onDelete: 'SET NULL' })
-  @JoinColumn({ name: 'location_id' })
-  location: Relation<FranchiseLocation> | null;
-
+  // Shows or hides the Register / Book button
   @Column({ name: 'registration_open', default: true })
   registrationOpen: boolean;
 
@@ -54,4 +46,7 @@ export class FranchiseOffering {
 
   @Column({ name: 'is_active', default: true })
   isActive: boolean;
+
+  @OneToMany(() => FranchiseOfferingGroup, (group) => group.offering)
+  groups: Relation<FranchiseOfferingGroup[]>;
 }

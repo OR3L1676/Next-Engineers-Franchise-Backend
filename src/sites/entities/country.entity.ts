@@ -53,6 +53,20 @@ export class Country {
   @Column({ type: 'jsonb', default: () => "'{}'" })
   socials: SocialLinks;
 
+  // Map position of the country (centre), for the global map
+  @Column({ type: 'double precision', nullable: true })
+  latitude: number | null;
+
+  @Column({ type: 'double precision', nullable: true })
+  longitude: number | null;
+
+  // Country home hero; falls back to the brand video when empty
+  @Column({ name: 'hero_video_url', type: 'varchar', nullable: true })
+  heroVideoUrl: string | null;
+
+  @Column({ name: 'hero_image_url', type: 'varchar', nullable: true })
+  heroImageUrl: string | null;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 
