@@ -35,6 +35,15 @@ const offeringsOfType = (
     .sort((a, b) => a.sortOrder - b.sortOrder)
     .map(toOfferingDto);
 
+// contactEmail first, then the additional recipients
+const siteEmails = (site: {
+  contactEmail: string | null;
+  additionalEmails: string[];
+}) =>
+  [site.contactEmail, ...site.additionalEmails].filter(
+    (email): email is string => !!email?.trim(),
+  );
+
 @Injectable()
 export class SitesService {
   constructor(
@@ -43,6 +52,33 @@ export class SitesService {
     @InjectRepository(Franchise)
     private readonly franchises: Repository<Franchise>,
   ) {}
+
+  // Who receives a contact-form submission sent from this site (HQ is added by
+  // MailService). A franchise without any emails falls back to its country.
+  // Unknown or inactive sites get none, so only HQ receives the lead.
+  async getContactRecipients(
+    countryCode?: string,
+    franchiseSlug?: string,
+  ): Promise<string[]> {
+    if (!countryCode) return [];
+
+    const country = await this.countries.findOne({
+      where: { code: countryCode.toLowerCase(), isActive: true },
+    });
+    if (!country) return [];
+    const countryEmails = siteEmails(country);
+    if (!franchiseSlug) return countryEmails;
+
+    const franchise = await this.franchises.findOne({
+      where: {
+        slug: franchiseSlug.toLowerCase(),
+        isActive: true,
+        country: { id: country.id },
+      },
+    });
+    const franchiseEmails = franchise ? siteEmails(franchise) : [];
+    return franchiseEmails.length > 0 ? franchiseEmails : countryEmails;
+  }
 
   async getGlobalSite(): Promise<GlobalSiteDto> {
     const countries = await this.countries.find({

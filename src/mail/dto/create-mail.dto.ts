@@ -41,4 +41,16 @@ export class CreateMailDto {
     message: 'אינה הודעה תקינה!',
   })
   message?: string;
+
+  // The site the form was sent from; decides who receives it. Both missing =
+  // the global site (HQ only).
+  @IsOptional()
+  @IsString()
+  @Matches(/^[a-zA-Z]{2}$/, { message: 'Invalid country code' })
+  country?: string;
+
+  @IsOptional()
+  @IsString()
+  @Matches(/^[a-zA-Z0-9-]{1,60}$/, { message: 'Invalid franchise slug' })
+  franchise?: string;
 }

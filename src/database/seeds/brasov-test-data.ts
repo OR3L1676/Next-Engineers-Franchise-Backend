@@ -40,8 +40,8 @@ const profile: Partial<Franchise> = {
   heroVideoUrl:
     'https://video.wixstatic.com/video/03355b_f6bcd12ab7f341878bb0d21b0e0bfbec/1080p/mp4/file.mp4',
   stats: { kidsTaught: 100, schools: 2, yearsActive: 1 },
-  // leadEmails is left untouched on purpose: a fake address would lose real
-  // leads once Phase 3 routes emails by it. Empty = today's env recipients.
+  // contactEmail and additionalEmails are left untouched on purpose: contact-form
+  // submissions are sent to them, so a fake address would receive real leads.
 };
 
 const locations: {
