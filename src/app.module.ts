@@ -3,7 +3,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { TranzilaAuthorizationModule } from './tranzila-authorization/tranzila-authorization.module';
 import { HttpModule } from '@nestjs/axios';
 import { ConfigModule } from '@nestjs/config';
-import { MailModule } from './mail/mail.module';
+import { InquiriesModule } from './inquiries/inquiries.module';
 import { dataSourceOptions } from './database/data-source';
 import { SitesModule } from './sites/sites.module';
 
@@ -17,7 +17,7 @@ import { SitesModule } from './sites/sites.module';
     // Same options as the migration CLI; schema changes go through migrations
     TypeOrmModule.forRoot({ ...dataSourceOptions, autoLoadEntities: true }),
     TranzilaAuthorizationModule,
-    MailModule,
+    InquiriesModule,
     SitesModule,
   ],
 })

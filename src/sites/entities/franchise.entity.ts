@@ -19,12 +19,8 @@ import { Country } from './country.entity';
 import { FranchiseLocation } from './franchise-location.entity';
 import { FranchiseOffering } from './franchise-offering.entity';
 
-export type FranchiseStats = {
-  kidsTaught?: number;
-  schools?: number;
-  yearsActive?: number;
-};
-
+// The old jsonb `stats` column is replaced by the `stats` table (Stat), which
+// works for countries too; the column stays until the pending cleanup.
 @Entity('franchises')
 @Index(['country', 'slug'], { unique: true })
 export class Franchise {
@@ -104,11 +100,13 @@ export class Franchise {
   @Column({ name: 'hero_image_url', type: 'varchar', nullable: true })
   heroImageUrl: string | null;
 
-  @Column({ type: 'jsonb', default: () => "'{}'" })
-  stats: FranchiseStats;
-
   @Column({ name: 'is_active', default: true })
   isActive: boolean;
+
+  // A whole example franchise (e.g. /ro/demo) for development; hidden, with
+  // everything that belongs to it, unless SHOW_EXAMPLE_DATA=true
+  @Column({ name: 'is_example', default: false })
+  isExample: boolean;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;

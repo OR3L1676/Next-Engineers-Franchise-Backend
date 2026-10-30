@@ -1,5 +1,6 @@
 import { Controller, Get, Param, Res } from '@nestjs/common';
 import type { Response } from 'express';
+import { showExampleData } from './examples';
 import { SitesService } from './sites.service';
 
 // Site data changes rarely; let browsers and CDNs cache it for 5 minutes.
@@ -7,6 +8,8 @@ import { SitesService } from './sites.service';
 const cacheOnSuccess = async <T>(res: Response, data: Promise<T>) => {
   const result = await data;
   res.setHeader('Cache-Control', 'public, max-age=300');
+  // Tells the frontend's build snapshot not to save this response
+  if (showExampleData()) res.setHeader('X-Example-Data', 'shown');
   return result;
 };
 
