@@ -46,7 +46,7 @@ export const toFranchiseDto = (
   ...toFranchiseSummaryDto(franchise),
   defaultLanguage: franchise.defaultLanguage ?? country.defaultLanguage,
   languages: franchise.languages ?? country.languages,
-  publicEmail: franchise.publicEmail,
+  contactEmail: franchise.contactEmail,
   phone: franchise.phone,
   whatsapp: franchise.whatsapp,
   calendlyUrl: franchise.calendlyUrl,
@@ -115,7 +115,7 @@ export const toFranchiseVariables = (
           areas: areas.length > 0 ? areas.join(', ') : city,
           franchiseName: `${BRAND} ${city}`,
           country: localize(country.name, lang, country.defaultLanguage) ?? '',
-          email: franchise.publicEmail ?? country.contactEmail ?? '',
+          email: franchise.contactEmail ?? country.contactEmail ?? '',
           phone: franchise.phone ?? country.phone ?? '',
         },
       ];

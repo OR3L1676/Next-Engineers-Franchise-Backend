@@ -33,8 +33,19 @@ export class Country {
   @Column({ name: 'is_active', default: true })
   isActive: boolean;
 
+  // Public; also the main recipient of the country site's contact form
   @Column({ name: 'contact_email', type: 'varchar', nullable: true })
   contactEmail: string | null;
+
+  // INTERNAL: extra recipients of contact-form submissions (besides
+  // contactEmail). Never return it publicly.
+  @Column({
+    name: 'additional_emails',
+    type: 'text',
+    array: true,
+    default: () => "'{}'",
+  })
+  additionalEmails: string[];
 
   @Column({ type: 'varchar', nullable: true })
   phone: string | null;

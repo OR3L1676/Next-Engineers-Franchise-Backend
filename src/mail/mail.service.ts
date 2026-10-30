@@ -1,12 +1,30 @@
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import * as nodemailer from 'nodemailer';
 import { CreateMailDto } from './dto/create-mail.dto';
+import { SitesService } from '../sites/sites.service';
+
+// Case-insensitive; keeps the first spelling of each address
+const uniqueEmails = (emails: string[]) => {
+  const seen = new Set<string>();
+  return emails.filter((email) => {
+    const key = email.trim().toLowerCase();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+};
+
+// Where the form was sent from: 'ro/brasov', 'ro' or 'global'
+const siteLabel = ({ country, franchise }: CreateMailDto) =>
+  country
+    ? [country, franchise].filter(Boolean).join('/').toLowerCase()
+    : 'global';
 
 @Injectable()
 export class MailService {
   private transporter;
 
-  constructor() {
+  constructor(private readonly sitesService: SitesService) {
     this.transporter = nodemailer.createTransport({
       service: 'Gmail',
       auth: {
@@ -17,11 +35,19 @@ export class MailService {
   }
 
   async createMail(body: CreateMailDto) {
-    const recipients = [
+    // The site's own recipients (contactEmail + additionalEmails; a franchise
+    // without any falls back to its country) plus HQ, which gets every lead
+    const siteRecipients = await this.sitesService.getContactRecipients(
+      body.country,
+      body.franchise,
+    );
+    const hqRecipients = [
       process.env.GMAIL_TO_USER1,
       process.env.GMAIL_TO_USER2,
       process.env.GMAIL_TO_USER3,
-    ].filter(Boolean);
+    ].filter((email): email is string => !!email);
+    const recipients = uniqueEmails([...siteRecipients, ...hqRecipients]);
+    const site = siteLabel(body);
 
     const htmlContent = `
       <div style="
@@ -40,6 +66,15 @@ export class MailService {
         <p>הודעה חדשה מהאתר נקלטה בהצלחה:</p>
 
         <table style="width: 100%; margin: 20px 0; border-collapse: collapse;">
+          <tr>
+            <td style="padding: 10px; border-bottom: 1px solid #ddd; font-weight: bold;">
+              אתר:
+            </td>
+            <td style="padding: 10px; border-bottom: 1px solid #ddd;" dir="ltr">
+              ${site}
+            </td>
+          </tr>
+
           <tr>
             <td style="padding: 10px; border-bottom: 1px solid #ddd; font-weight: bold;">
               שם פרטי:
@@ -106,7 +141,7 @@ export class MailService {
         await this.transporter.sendMail({
           from: process.env.GMAIL_USER,
           to,
-          subject: 'יצירת קשר - מהנדסי הדור הבא',
+          subject: `יצירת קשר - מהנדסי הדור הבא (${site})`,
           html: htmlContent,
         });
       }

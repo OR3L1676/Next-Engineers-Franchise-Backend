@@ -7,7 +7,7 @@ import type { FranchiseStats } from '../entities/franchise.entity';
 import type { LocationKind } from '../entities/franchise-location.entity';
 
 // Public response shapes for /api/sites. Built only by sites.mapper.ts, so
-// internal columns (e.g. Franchise.leadEmails) can never reach a response.
+// internal columns (e.g. additionalEmails) can never reach a response.
 
 export type CountrySummaryDto = {
   code: string;
@@ -31,7 +31,7 @@ export type FranchiseSummaryDto = {
 export type FranchiseDto = FranchiseSummaryDto & {
   defaultLanguage: string;
   languages: string[];
-  publicEmail: string | null;
+  contactEmail: string | null;
   phone: string | null;
   whatsapp: string | null;
   calendlyUrl: string | null;

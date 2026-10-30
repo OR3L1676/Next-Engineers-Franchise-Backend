@@ -61,9 +61,10 @@ export class Franchise {
   @Column({ type: 'text', array: true, nullable: true })
   languages: string[] | null;
 
-  // Public contact details, shown on the site
-  @Column({ name: 'public_email', type: 'varchar', nullable: true })
-  publicEmail: string | null;
+  // Public contact details, shown on the site.
+  // contactEmail is also the main recipient of the site's contact form.
+  @Column({ name: 'contact_email', type: 'varchar', nullable: true })
+  contactEmail: string | null;
 
   @Column({ type: 'varchar', nullable: true })
   phone: string | null;
@@ -86,14 +87,15 @@ export class Franchise {
   @Column({ type: 'jsonb', default: () => "'{}'" })
   socials: SocialLinks;
 
-  // INTERNAL: who receives contact-form submissions. Never return it publicly.
+  // INTERNAL: extra recipients of contact-form submissions (besides
+  // contactEmail). Never return it publicly.
   @Column({
-    name: 'lead_emails',
+    name: 'additional_emails',
     type: 'text',
     array: true,
     default: () => "'{}'",
   })
-  leadEmails: string[];
+  additionalEmails: string[];
 
   // Local media
   @Column({ name: 'hero_video_url', type: 'varchar', nullable: true })
