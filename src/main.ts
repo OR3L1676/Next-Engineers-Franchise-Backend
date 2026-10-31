@@ -19,7 +19,11 @@ async function bootstrap() {
   // The frontends allowed to call this API. Each variable may hold several
   // comma-separated URLs (e.g. the Render dev site + http://localhost:7700);
   // a trailing slash is ignored, since browsers send the origin without one.
-  const origin = [process.env.DEV_BASE_URL, process.env.PROD_BASE_URL]
+  const origin = [
+    process.env.DEV_BASE_URL,
+    process.env.PROD_BASE_URL,
+    'https://www.nextengineers.net',
+  ]
     .flatMap((value) => value?.split(',') ?? [])
     .map((url) => url.trim().replace(/\/+$/, ''))
     .filter(Boolean);
