@@ -1,5 +1,6 @@
 import type { EntityManager } from 'typeorm';
 import dataSource from '../data-source';
+import { isProduction } from '../../common/environment';
 import type { LocalizedText } from '../../common/types/localized';
 import { Country } from '../../sites/entities/country.entity';
 import { Franchise } from '../../sites/entities/franchise.entity';
@@ -17,8 +18,8 @@ import { Testimonial } from '../../sites/entities/testimonial.entity';
 // EXAMPLE content so every section of every level can be seen while developing:
 //   - the example franchise /ro/demo ("Demo City"), with data for every section
 //   - example rows for Romania's own sections (story, institutions, team…)
-// Everything is flagged is_example and only shown when SHOW_EXAMPLE_DATA=true,
-// so it's invisible in production even though the database is shared.
+// Everything is flagged is_example and only shown when SHOW_EXAMPLE_DATA=true.
+// It goes into the dev database (MODE=DEV); the script refuses MODE=PROD.
 //
 //   npm run seed:examples
 //
@@ -539,6 +540,10 @@ const seedCountryExamples = async (
 };
 
 const run = async () => {
+  // Example rows belong in the dev database only
+  if (isProduction()) {
+    throw new Error('seed:examples refuses to run with MODE=PROD.');
+  }
   await dataSource.initialize();
   try {
     await dataSource.transaction(async (manager) => {

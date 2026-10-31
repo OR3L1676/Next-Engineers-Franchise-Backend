@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { isProduction } from '../common/environment';
 import { localize } from '../common/types/localized';
 import { MailService } from '../mail/mail.service';
 import { SitesService, type ResolvedSite } from '../sites/sites.service';
@@ -160,8 +161,13 @@ export class InquiriesService implements OnModuleInit {
     );
     await this.deleteExpired();
 
+    // Outside production only the HQ inboxes of this environment (GMAIL_TO_USER*)
+    // are emailed: the dev database holds real franchise addresses. The email
+    // lists who production would have sent it to.
+    const siteRecipients = this.sites.recipientsFor(site);
+    const production = isProduction();
     const recipients = uniqueEmails([
-      ...this.sites.recipientsFor(site),
+      ...(production ? siteRecipients : []),
       ...this.mail.hqRecipients(),
     ]);
     const rows: EmailRow[] = [
@@ -173,6 +179,12 @@ export class InquiriesService implements OnModuleInit {
         ([key, value]): EmailRow => [EMAIL_LABELS[key] ?? key, String(value)],
       ),
     ];
+    if (!production) {
+      rows.unshift([
+        'In production also to',
+        siteRecipients.join(', ') || '(HQ only)',
+      ]);
+    }
     const { subject, html } = renderInquiryEmail({
       type,
       site: siteLabel(site),
@@ -180,7 +192,11 @@ export class InquiriesService implements OnModuleInit {
     });
 
     try {
-      await this.mail.sendToEach(recipients, subject, html);
+      await this.mail.sendToEach(
+        recipients,
+        production ? subject : `[DEV] ${subject}`,
+        html,
+      );
     } catch (error) {
       // Already stored; the admin panel will show it even if email failed
       this.logger.error(`Could not email ${type} inquiry`, error);
