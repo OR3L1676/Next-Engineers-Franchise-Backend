@@ -39,6 +39,9 @@ const photo = (seed: string, width = 800, height = 600) =>
 const avatar = (n: number) => `https://i.pravatar.cc/400?img=${n}`;
 const logo = (text: string) =>
   `https://placehold.co/240x120/png?text=${encodeURIComponent(text)}`;
+// A short CC0 sample clip (MDN), to see a hero video with its photo as poster
+const SAMPLE_VIDEO =
+  'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4';
 
 type GroupSeed = [
   ageRange: string | null,
@@ -75,8 +78,13 @@ const seedDemoFranchise = async (manager: EntityManager, country: Country) => {
         en: ['Centre', 'North', 'South'],
         ro: ['Centru', 'Nord', 'Sud'],
       },
+      // Its own languages (the country has ro + en): Hebrew shows the
+      // right-to-left layout; DB texts (only en/ro) fall back to Romanian
+      defaultLanguage: 'ro',
+      languages: ['ro', 'en', 'he'],
+      // example.com never receives mail, so test inquiries go nowhere real
       contactEmail: 'demo@example.com',
-      additionalEmails: [],
+      additionalEmails: ['demo-team@example.com'],
       phone: '+40 700 000 001',
       whatsapp: '+40700000001',
       calendlyUrl:
@@ -84,7 +92,14 @@ const seedDemoFranchise = async (manager: EntityManager, country: Country) => {
       address: 'Strada Exemplu 10, Orașul Demo',
       latitude: 45.7983,
       longitude: 24.1256,
-      socials: {},
+      socials: {
+        facebook: 'https://example.com/demo/facebook',
+        instagram: 'https://example.com/demo/instagram',
+        youtube: 'https://example.com/demo/youtube',
+        tiktok: 'https://example.com/demo/tiktok',
+        linkedin: 'https://example.com/demo/linkedin',
+      },
+      heroVideoUrl: SAMPLE_VIDEO,
       heroImageUrl: photo('demo-hero', 1600, 900),
     }),
   );
@@ -156,7 +171,7 @@ const seedDemoFranchise = async (manager: EntityManager, country: Country) => {
     ],
   ];
   const workshops: [string, GroupSeed[]][] = [
-    ['steamWorkshopImg', [['5-12', t('On request', 'La cerere'), null]]],
+    ['steamWorkshopImg', [['5-12', t('On request', 'La cerere'), school]]],
     [
       'summerCampWorkshopImg',
       [
@@ -174,9 +189,21 @@ const seedDemoFranchise = async (manager: EntityManager, country: Country) => {
       'birthdayWorkshopImg',
       [['5-10', t('Saturdays and Sundays', 'Sâmbătă și duminică'), center]],
     ],
-    ['goldenAgeWorkshopImg', [['60+', t('On request', 'La cerere'), null]]],
-    ['dreamBuildersWorkshopImg', [[null, t('On request', 'La cerere'), null]]],
-    ['teamworkWorkshopImg', [[null, t('On request', 'La cerere'), null]]],
+    ['goldenAgeWorkshopImg', [['60+', t('On request', 'La cerere'), center]]],
+    [
+      'dreamBuildersWorkshopImg',
+      [['7-12', t('Fridays, 16:00–18:00', 'Vineri, 16:00–18:00'), school]],
+    ],
+    [
+      'teamworkWorkshopImg',
+      [
+        [
+          '18+',
+          t('On request, for companies', 'La cerere, pentru firme'),
+          center,
+        ],
+      ],
+    ],
   ];
 
   const offerings = [
@@ -327,6 +354,23 @@ const seedDemoFranchise = async (manager: EntityManager, country: Country) => {
         location: center,
         imageUrl: photo('event-camp'),
         itemKey: 'summerCampWorkshopImg',
+      },
+      {
+        // Held outside our locations: shown with a street address instead
+        kind: 'other' as const,
+        title: t(
+          'Science fair at the City Hall',
+          'Târgul de științe de la Primărie',
+        ),
+        description: t(
+          'Our students show their robots and bridges. Free entry for families.',
+          'Elevii noștri își prezintă roboții și podurile. Intrare liberă pentru familii.',
+        ),
+        startsAt: daysFromNow(38, 12),
+        endsAt: daysFromNow(38, 17),
+        address: 'Piața Mare 1, Orașul Demo',
+        imageUrl: photo('event-fair'),
+        itemKey: 'dreamBuildersWorkshopImg',
       },
     ].map((event, index) =>
       manager.create(SiteEvent, { ...owner, ...event, sortOrder: index }),
