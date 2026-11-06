@@ -1,5 +1,10 @@
-import { Module } from '@nestjs/common';
+import {
+  type MiddlewareConsumer,
+  Module,
+  type NestModule,
+} from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { RequestLoggerMiddleware } from './common/request-logger.middleware';
 import { TranzilaAuthorizationModule } from './tranzila-authorization/tranzila-authorization.module';
 import { HttpModule } from '@nestjs/axios';
 import { ConfigModule } from '@nestjs/config';
@@ -21,4 +26,9 @@ import { SitesModule } from './sites/sites.module';
     SitesModule,
   ],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  // Logs every request to the terminal
+  configure(consumer: MiddlewareConsumer) {
+    consumer.apply(RequestLoggerMiddleware).forRoutes('{*path}');
+  }
+}
