@@ -24,7 +24,8 @@
     "migration:run": "npm run typeorm -- migration:run",
     "migration:revert": "npm run typeorm -- migration:revert",
     "migration:run:prod": "typeorm -d dist/database/data-source.js migration:run",
-    "seed:examples": "ts-node src/database/seeds/example-data.ts"
+    "seed:examples": "ts-node src/database/seeds/example-data.ts",
+    "content:copy-to-prod": "ts-node src/database/scripts/copy-content-to-prod.ts"
   },
   "dependencies": {
     "@nestjs/axios": "^4.0.1",

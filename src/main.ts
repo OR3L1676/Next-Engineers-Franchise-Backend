@@ -3,6 +3,7 @@ import { AppModule } from './app.module';
 import { Logger, ValidationPipe } from '@nestjs/common';
 import { appMode } from './common/environment';
 import { dataSourceOptions } from './database/data-source';
+import { CORS_DOMAINS } from './common/cors-domains';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -19,12 +20,7 @@ async function bootstrap() {
   // The frontends allowed to call this API. Each variable may hold several
   // comma-separated URLs (e.g. the Render dev site + http://localhost:7700);
   // a trailing slash is ignored, since browsers send the origin without one.
-  const origin = [
-    process.env.DEV_BASE_URL,
-    process.env.PROD_BASE_URL,
-    'https://www.nextengineers.net',
-  ]
-    .flatMap((value) => value?.split(',') ?? [])
+  const origin = CORS_DOMAINS.flatMap((value) => value?.split(',') ?? [])
     .map((url) => url.trim().replace(/\/+$/, ''))
     .filter(Boolean);
 
